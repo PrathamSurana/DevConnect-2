@@ -36,7 +36,7 @@ public class Project {
     @Column(name = "github_url")
     private String githubUrl;
 
-    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<ProjectMember> members;
 
@@ -80,11 +80,7 @@ public class Project {
     }
 
     public void setTechStack(List<Skill> techStack) {
-        if(this.techStack == null){
-            this.techStack = new ArrayList<>();
-        }
-
-        this.techStack.addAll(techStack);
+        this.techStack = techStack == null ? new ArrayList<>() : new ArrayList<>(techStack);
     }
 
     public Developer getOwner() {
@@ -105,6 +101,20 @@ public class Project {
 
     public List<ProjectMember> getMembers() {
         return members;
+    }
+
+    public void setMembers(List<ProjectMember> members) {
+        if (this.members == null) {
+            this.members = new ArrayList<>();
+        } else {
+            this.members.clear();
+        }
+        if (members != null) {
+            for (ProjectMember member : members) {
+                member.setProject(this);
+                this.members.add(member);
+            }
+        }
     }
 
     public void addMembers(List<ProjectMember> members) {
